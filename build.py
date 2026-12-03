@@ -222,9 +222,9 @@ def page(slug, title, desc, body, schema=None, robots="index,follow"):
 
 
 # ---------- HOME ----------
-page("/", "Sell My House Fast Jacksonville FL | Cash Offer in 24 Hrs",
-     "Sell your Jacksonville house fast for cash. Fair offer in 24 hours, no repairs, no commissions, close in as little as 7 days. Call (904) 750-3565.",
-     hero("Sell Your House Fast in Jacksonville for Cash",
+page("/", "We Buy Houses Jacksonville FL | Cash Offer in 24 Hours",
+     "We buy houses in Jacksonville, FL for cash, in any condition. Fair offer in 24 hours, no repairs, no commissions. Call (904) 750-3565.",
+     hero("We Buy Houses in Jacksonville for Cash",
           "Get a fair, as-is cash offer in 24 hours. Skip the agents, repairs and months of waiting.",
           ["No repairs or cleaning", "No commissions or fees. We pay closing costs", "Close in as little as 7 days, or on your date", "Local and veteran-owned since 2016"])
      + steps(graphic=True)
@@ -249,12 +249,12 @@ page("/get-a-cash-offer-today/", "Get a Cash Offer for Your House | Jacksonville
      + testimonials(2) + cta("Questions first? Call us anytime."))
 
 # ---------- SELL FAST JAX ----------
-page("/sell-your-house-fast-jacksonville/", "Sell Your House Fast Jacksonville | We Buy Houses As-Is",
-     "Need to sell your house fast in Jacksonville? We buy as-is for cash. No repairs, no fees, close in as little as 7 days. Call (904) 750-3565.",
-     hero("We Buy Houses in Jacksonville As-Is, for Cash",
+page("/sell-your-house-fast-jacksonville/", "Sell My House Fast Jacksonville | Cash Offer, Close in 7 Days",
+     "Need to sell my house fast in Jacksonville? Get a cash offer in 24 hours. As-is, no fees, close in as little as 7 days. Call (904) 750-3565.",
+     hero("Sell My House Fast in Jacksonville",
           "Find out in 24 hours what we can pay for your Jacksonville house. No repairs, no agents, no waiting.",
           ["Behind on payments or facing foreclosure", "Inherited or vacant house", "Tenants you can't get out", "Repairs you can't afford"])
-     + """<section><div class="wrap"><h2>Selling in Jacksonville the easy way</h2>
+     + """<section><div class="wrap"><h2>How to sell your house fast in Jacksonville</h2>
 <p>Listing a house in Jacksonville can mean months of showings, inspection repairs, appraisal problems and buyers whose loans fall through. All the while you keep paying the mortgage, taxes, insurance and utilities.</p>
 <p>When you sell to Jax Cash Buyers, we buy the house ourselves with cash. We don't need a bank, an appraisal or a list of repairs. You get one fair offer, one visit, and a closing date that fits your life.</p>
 <h3>Why Jacksonville homeowners sell to us</h3>
