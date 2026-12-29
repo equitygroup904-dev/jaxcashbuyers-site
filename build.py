@@ -3,7 +3,7 @@
 Each page = <head> SEO block (title, meta, canonical, schema) + body sections.
 In GHL: page settings get title/meta; body goes in a Custom Code element.
 {{FORM_EMBED}} is swapped for the GHL lead form embed once the form exists."""
-import json, os, html
+import re, json, os, html
 
 PHONE = "(904) 750-3565"
 TEL = "+19047503565"
@@ -76,7 +76,7 @@ footer{background:#0b1f35;color:#b9c6d4;padding:36px 0;font-size:15px}footer a{c
  .stickycall{display:block;position:fixed;left:0;right:0;bottom:0;background:var(--green);color:#fff;text-align:center;font-weight:800;padding:14px;text-decoration:none;z-index:50}body{padding-bottom:52px}}
 """
 
-NAV = [("/how-we-buy-houses/", "How It Works"), ("/compare/", "Compare"), ("/testimonials/", "Reviews"),
+NAV = [("/how-we-buy-houses/", "How It Works"), ("/avoiding-foreclosure/", "Avoiding Foreclosure"), ("/compare/", "Compare"), ("/testimonials/", "Reviews"),
        ("/faq/", "FAQ"), ("/our-company/", "About"), ("/blog/", "Blog"), ("/contact-us/", "Contact")]
 
 CITY_PAGES = {
@@ -484,9 +484,54 @@ page("/contact-us/", "Contact Jax Cash Buyers | (904) 750-3565",
 <p>We'll never pressure you. Ask us anything, even just to make sure we're real people.</p></div></div></section>""")
 
 # ---------- SITUATIONS ----------
-def situation(slug, title, desc, h1, lead, bullets, body):
-    page(slug, title, desc, hero(h1, lead, bullets) + f'<section><div class="wrap" style="max-width:900px">{body}</div></section>'
-         + steps() + testimonials(2) + cta())
+from foreclosure_pages import FC_JAX_FAQS, FC_PAGES
+def situation(slug, title, desc, h1, lead, bullets, body, extra="", schema=None, photo=True, cta_text=None):
+    page(slug, title, desc, hero(h1, lead, bullets, photo=photo) + f'<section><div class="wrap" style="max-width:900px">{body}</div></section>'
+         + extra + steps() + testimonials(2) + (cta(cta_text) if cta_text else cta()), schema=schema)
+
+
+# County facts below come from each clerk's own website (checked 12/28/2026).
+FC_COUNTY = {
+    "Duval": ("the Duval County Courthouse, 501 W. Adams Street, in downtown Jacksonville", "duval.realforeclose.com", "https://www.duval.realforeclose.com", "Your notice of sale lists the exact date and time."),
+    "Clay": ("the Clay County Courthouse, 825 N. Orange Avenue in Green Cove Springs", "clay.realforeclose.com", "https://www.clay.realforeclose.com", "Your notice of sale lists the exact date and time."),
+    "Nassau": ("the Nassau County Clerk's office, 76347 Veterans Way in Yulee", "nassauclerk.realforeclose.com", "https://www.nassauclerk.realforeclose.com", "Your notice of sale lists the exact date and time."),
+    "St. Johns": ("the Richard O. Watson Judicial Center, 4010 Lewis Speedway in St. Augustine", "saintjohns.realforeclose.com", "https://www.saintjohns.realforeclose.com", "The clerk holds sales on certain Thursdays at noon. Your notice of sale lists your date."),
+}
+
+
+def fc_timeline(county):
+    court, site, url, when = FC_COUNTY[county]
+    rows = [
+        ("First missed payment", "Call your lender", "Late fees start and the calls and letters begin. This is when you have the most choices."),
+        ("Days 1 to 120", "The window before a lawsuit", "Federal rules make most loan servicers wait until you're more than 120 days behind before starting a foreclosure. Ask for help in writing during this time."),
+        ("After day 120", "The lawsuit", f"The lender files a case in {county} County and you're served with court papers. You generally have 20 days to answer. Don't ignore them."),
+        ("Months later", "The judgment", "If the case isn't settled, a judge can sign a final judgment and set a sale date, generally 20 to 35 days out."),
+        ("Sale day", "The online auction", f'{county} County foreclosure sales are held online at <a href="{url}" rel="noopener" target="_blank">{site}</a>. {when}'),
+    ]
+    cards = "".join(f'<li class="hs"><div class="step">{a}</div><h3>{b}</h3><p>{c}</p></li>' for a, b, c in rows)
+    return (f'<section class="alt"><div class="wrap"><p class="eyebrow">Florida foreclosure timeline</p><h2>From first missed payment to auction in {county} County</h2>'
+            f'<p class="intro">Every case moves at its own speed. The earlier you act, the more options you keep.</p><ol class="hsteps">{cards}</ol>'
+            f'<p style="margin-top:20px">You can usually sell the house at any point before the auction, as long as the sale pays off what\'s owed or the lender agrees to take less.</p></div></section>')
+
+
+def fc_faq(place, faqs):
+    items = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faqs)
+    return (f'<section><div class="wrap" style="max-width:860px"><h2>Common questions about foreclosure in {place}</h2>{items}'
+            f'<p style="color:var(--mute);font-size:15px">We\'re home buyers, not attorneys or credit counselors. This page is general information, not legal advice. Talk to a Florida attorney or a HUD-approved housing counselor about your case.</p></div></section>')
+
+
+def fc_schema(faqs):
+    strip = lambda a: re.sub(r"<[^>]+>", "", a)
+    return [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in faqs]}]
+
+
+def fc_links(skip=None):
+    li = "".join(f'<li><a href="/avoiding-foreclosure-{k}/">{v[0]}</a></li>' for k, v in FC_PAGES.items() if k != skip)
+    if skip:
+        li = '<li><a href="/avoiding-foreclosure/">Jacksonville</a></li>' + li
+    return f'<section class="alt"><div class="wrap"><h2>Foreclosure help near you</h2><ul class="areas">{li}</ul></div></section>'''.rstrip("'")
+
 
 situation("/avoiding-foreclosure/", "Stop Foreclosure in Jacksonville FL | Sell Before the Auction",
           "Facing foreclosure in Jacksonville? Learn your options and how a fast cash sale can protect your credit. Free, confidential help: (904) 750-3565.",
@@ -498,7 +543,17 @@ situation("/avoiding-foreclosure/", "Stop Foreclosure in Jacksonville FL | Sell 
 <h3>2. Get free housing counseling</h3><p>HUD-approved counselors can help for free. Be wary of anyone charging up-front fees to "save" your house.</p>
 <h3>3. List the house, if you have time</h3><p>If you have equity and several months, listing may put more in your pocket.</p>
 <h3>4. Sell fast for cash</h3><p>If time is short or the house needs work, we can make a cash offer and often close before the auction date. The sale pays off the loan, which can protect your credit from a completed foreclosure.</p>
-<p>Every situation is different. Call us and we'll walk through it honestly, even if selling to us isn't the right answer.</p>""")
+<p>Every situation is different. Call us and we'll walk through it honestly, even if selling to us isn't the right answer.</p>""",
+          extra=fc_timeline("Duval") + fc_faq("Jacksonville", FC_JAX_FAQS) + fc_links(), schema=fc_schema(FC_JAX_FAQS))
+
+# One page per town. Each has its own local copy; don't clone one town's text to another (Google treats copies as doorway pages).
+for key, (place, county, desc, lead, body, faqs) in FC_PAGES.items():
+    court = FC_COUNTY[county][0]
+    situation(f"/avoiding-foreclosure-{key}/", f"Avoiding Foreclosure in {place}, FL | Jax Cash Buyers"[:65], desc,
+              f"Avoiding Foreclosure in {place}", lead,
+              ["Free, confidential review of your options", "We buy as-is, with no repairs", "No fees. We pay closing costs"],
+              body.replace("{COURT}", court), extra=fc_timeline(county) + fc_faq(place, faqs) + fc_links(key),
+              schema=fc_schema(faqs), photo=(county == "Duval"), cta_text=f"Behind on payments in {place}? Let's talk.")
 
 situation("/selling-inherited-home/", "Sell an Inherited House Fast in Jacksonville | As-Is Cash",
           "Inherited a house in Jacksonville? Sell it as-is for cash. No cleanout, no repairs, no fees. We work with heirs and estates. Call (904) 750-3565.",
@@ -528,6 +583,7 @@ situation("/selling-home-during-divorce/", "Selling a House During Divorce in Ja
 <p>We're not attorneys. Check with your family law attorney about your situation.</p>""")
 
 # ---------- CITY PAGES ----------
+FC_CITY = {k: k.replace("saint-", "st-") for k in CITY_PAGES if k.replace("saint-", "st-") in FC_PAGES}
 for key, (city, county, near) in CITY_PAGES.items():
     slug = f"/sell-my-house-fast-{key}/"
     page(slug, f"Sell My House Fast {city} FL | Jax Cash Buyers"[:65],
@@ -543,6 +599,7 @@ for key, (city, county, near) in CITY_PAGES.items():
 <li><b>As-is:</b> no repairs, no cleaning, no showings.</li><li><b>No costs:</b> no commissions, and we pay normal closing costs.</li>
 <li><b>Certainty:</b> no buyer financing to fall through.</li></ul>
 <p>Comparing options? See <a href="/compare/">selling to us vs. listing with an agent</a>.</p></div></section>"""
+         + (f'<section><div class="wrap" style="max-width:900px"><h2>Behind on payments in {city}?</h2><p>See your options and the {county} County timeline on our page about <a href="/avoiding-foreclosure-{FC_CITY[key]}/">avoiding foreclosure in {city}</a>.</p></div></section>' if key in FC_CITY else "")
          + steps() + testimonials(2) + areas_block() + cta(f"Get a fair cash offer on your {city} house."))
 
 # ---------- BLOG INDEX (GHL blog replaces this; kept for redirects/SEO) ----------
